@@ -38,7 +38,6 @@ import {
   Sun,
   Moon,
   LogOut,
-  ChevronDown,
   ArrowUpRight,
   Menu,
   ShieldCheck,
@@ -169,18 +168,6 @@ function App() {
               pulse<span className="brand-light">api</span>
               <span className="pro-tag">PRO</span>
             </NavLink>
-            <div className="workspace-switch">
-              <span className="workspace-avatar">
-                {user.name.slice(0, 1).toUpperCase()}
-              </span>
-              <div>
-                <strong>{user.name.split(" ")[0]}’s workspace</strong>
-                <small>
-                  {user.role_id === 2 ? "Administrator" : "Developer workspace"}
-                </small>
-              </div>
-              <ChevronDown size={15} />
-            </div>
             <small className="nav-label">WORKSPACE</small>
             <nav aria-label="Primary">
               {navigation.map(([path, label, Icon], i) => (

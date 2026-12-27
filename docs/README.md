@@ -9,4 +9,8 @@
 - [Current MySQL-compatible runtime](MYSQL_RUNTIME.md): active XAMPP connection, verification, preserved SQLite data and rollback.
 - [XAMPP startup recovery](XAMPP_RECOVERY.md): Aria error diagnosis and backup-first repair.
 
+## Screenshots
+
+[Dashboard](dashboard-desktop.png) · [Monitoring](system-monitoring.png) · [Projects](system-projects.png) · [API endpoints](system-api-endpoints.png) · [Incidents](system-incidents.png) · [Request logs](system-request-logs.png) · [API keys](system-api-keys.png) · [Notifications](system-notifications.png) · [Settings](system-settings.png) · [Dark dashboard](dashboard-dark.png) · [Mobile dashboard](dashboard-mobile.png)
+
 The current local checkout uses the `pulseapi` database on XAMPP MariaDB through Laravel's `mysql` driver. Fresh environment templates default to SQLite. The separate Docker configuration selects MySQL 8.4 and Redis; that runtime still needs environment-specific verification.

@@ -182,47 +182,11 @@ input[type="checkbox"] {
   margin-left: auto;
   color: var(--muted);
 }
-.workspace-switch {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 12px 9px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  margin: 32px 0 27px;
-}
-.workspace-switch > div {
-  flex: 1;
-  min-width: 0;
-}
-.workspace-switch strong {
-  font-size: 11px;
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.workspace-switch small {
-  font-size: 10px;
-  display: block;
-  margin-top: 3px;
-}
-.workspace-avatar {
-  width: 29px;
-  height: 29px;
-  border-radius: 7px;
-  background: #eef1fb;
-  color: #5e6d9b;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 700;
-}
 .nav-label {
   font-size: 9px;
   letter-spacing: 1.2px;
   font-weight: 700;
-  margin: 0 10px 12px;
+  margin: 32px 10px 12px;
 }
 nav a {
   display: flex;
