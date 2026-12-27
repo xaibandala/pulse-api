@@ -14,12 +14,15 @@ Route::prefix('v1')->group(function () {
     Route::middleware('throttle:auth')->prefix('auth')->group(function () {
         Route::post('register', [AuthController::class, 'register']);
         Route::post('login', [AuthController::class, 'login']);
+        Route::post('session/register', [AuthController::class, 'sessionRegister']);
+        Route::post('session/login', [AuthController::class, 'sessionLogin']);
         Route::post('forgot-password', [AuthController::class, 'forgot']);
         Route::post('reset-password', [AuthController::class, 'reset']);
     });
     Route::middleware(['api.auth', 'throttle:api'])->group(function () {
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::post('auth/logout', [AuthController::class, 'logout']);
+        Route::post('auth/session/logout', [AuthController::class, 'sessionLogout']);
         Route::put('auth/profile', [AuthController::class, 'profile']);
         Route::apiResource('projects', ProjectController::class);
         Route::apiResource('endpoints', EndpointController::class);

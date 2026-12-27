@@ -2,12 +2,12 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@mui/material";
 import { Activity, ArrowRight, Check } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import { api, type Row } from "./api";
+import { api, ensureCsrfCookie, type Row } from "./api";
 import { Failure } from "./components";
 export function Auth({
   onLogin,
 }: {
-  onLogin: (user: Row, token: string) => void;
+  onLogin: (user: Row) => void;
 }) {
   const location = useLocation();
   const reset = location.pathname === "/reset-password";
@@ -28,7 +28,8 @@ export function Auth({
         ? "reset-password"
         : mode === "forgot"
           ? "forgot-password"
-          : mode;
+          : `session/${mode}`;
+      await ensureCsrfCookie();
       const data = (
         await api.post(`auth/${path}`, {
           ...values,
@@ -37,7 +38,7 @@ export function Auth({
             : {}),
         })
       ).data.data;
-      if (data.token) onLogin(data.user, data.token);
+      if (data.user) onLogin(data.user);
       else setMessage(data.message);
     } catch (err) {
       setError(err);

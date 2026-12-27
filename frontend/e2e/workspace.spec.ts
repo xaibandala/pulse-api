@@ -63,6 +63,16 @@ test("developer creates resources, manages keys and sees protected empty analyti
   await page.getByRole("button", { name: "Confirm deletion" }).click();
   await expect(page.getByRole("rowheader", { name })).toHaveCount(0);
   await page.getByRole("button", { name: "Sign out" }).click();
+  const signOutDialog = page.getByRole("dialog");
+  await expect(signOutDialog).toContainText("Are you sure you want to sign out");
+  await signOutDialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(signOutDialog).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Sign out" })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Welcome back" }),
   ).toBeVisible();

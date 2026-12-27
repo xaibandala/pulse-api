@@ -2,8 +2,16 @@ import axios from "axios";
 export const api = axios.create({
   baseURL: "/api/v1",
   timeout: 30000,
+  withCredentials: true,
+  withXSRFToken: true,
   headers: { Accept: "application/json" },
 });
+export async function ensureCsrfCookie() {
+  await axios.get("/sanctum/csrf-cookie", {
+    withCredentials: true,
+    withXSRFToken: true,
+  });
+}
 export type Row = { id: number; [key: string]: any };
 export type Page = {
   data: Row[];

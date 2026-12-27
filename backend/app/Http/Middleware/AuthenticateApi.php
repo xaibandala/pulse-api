@@ -20,7 +20,9 @@ class AuthenticateApi
             $request->setUserResolver(fn () => $key->user);
             $key->forceFill(['last_used_at' => now()])->save();
         } else {
-            $user = Auth::guard('sanctum')->user();
+            $guard = Auth::guard('sanctum');
+            $guard->forgetUser();
+            $user = $guard->user();
             abort_unless($user, 401, 'Unauthenticated.');
             $request->setUserResolver(fn () => $user);
         }

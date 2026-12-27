@@ -53,6 +53,36 @@ class PulseTest extends TestCase
         $this->assertDatabaseMissing('personal_access_tokens', ['token' => hash('sha256', explode('|', $token)[1])]);
     }
 
+    public function test_dashboard_session_survives_requests_and_logout_ends_it(): void
+    {
+        $user = User::factory()->create();
+        $this->withHeader('Origin', 'http://127.0.0.1:5173');
+
+        $this->postJson('/api/v1/auth/session/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertOk()
+            ->assertJsonPath('data.user.id', $user->id)
+            ->assertJsonMissingPath('data.token');
+        $this->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.id', $user->id);
+
+        $this->postJson('/api/v1/auth/session/logout')->assertOk();
+        $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
+    public function test_dashboard_registration_establishes_a_session_without_a_bearer_token(): void
+    {
+        $this->withHeader('Origin', 'http://127.0.0.1:5173');
+        $this->postJson('/api/v1/auth/session/register', [
+            'name' => 'Dashboard User',
+            'email' => 'dashboard@example.com',
+            'password' => 'SecurePassword42',
+            'password_confirmation' => 'SecurePassword42',
+        ])->assertCreated()
+            ->assertJsonPath('data.user.email', 'dashboard@example.com')
+            ->assertJsonMissingPath('data.token');
+
+        $this->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.email', 'dashboard@example.com');
+    }
+
     public function test_project_crud_and_tenant_isolation(): void
     {
         $u = $this->loginUser();

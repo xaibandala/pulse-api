@@ -20,10 +20,16 @@ import {
 import {
   Alert,
   Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
   Snackbar,
   ThemeProvider,
   createTheme,
 } from "@mui/material";
+import axios from "axios";
 import {
   Activity,
   LayoutDashboard,
@@ -42,7 +48,7 @@ import {
   Menu,
   ShieldCheck,
 } from "lucide-react";
-import { api, get, type Row, type Page } from "./api";
+import { api, ensureCsrfCookie, get, type Row, type Page } from "./api";
 import { Auth } from "./Auth";
 const Dashboard = lazy(() =>
   import("./Dashboard").then((m) => ({ default: m.Dashboard })),
@@ -70,6 +76,8 @@ const navigation = [
 function readTheme(): string | null { try { return localStorage.getItem("pulse-theme"); } catch { return null; } }
 function App() {
   const [user, setUser] = useState<Row>();
+  const [authReady, setAuthReady] = useState(false);
+  const [authError, setAuthError] = useState<unknown>();
   const [preference, setPreference] = useState(readTheme);
   const [systemDark, setSystemDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
   const dark = (preference ?? (systemDark ? "dark" : "light")) === "dark";
@@ -81,6 +89,9 @@ function App() {
   }
   const [toast, setToast] = useState("");
   const [mobile, setMobile] = useState(false);
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+  const [logoutBusy, setLogoutBusy] = useState(false);
+  const [logoutError, setLogoutError] = useState<unknown>();
   const location = useLocation();
   const theme = useMemo(
     () =>
@@ -129,7 +140,6 @@ function App() {
       (e) => {
         if (e.response?.status === 401) {
           setUser(undefined);
-          delete api.defaults.headers.common.Authorization;
           queryClient.clear();
         }
         return Promise.reject(e);
@@ -137,20 +147,55 @@ function App() {
     );
     return () => api.interceptors.response.eject(id);
   }, []);
-  function login(u: Row, token: string) {
-    api.defaults.headers.common.Authorization = `Bearer ${token}`;
+  useEffect(() => {
+    let active = true;
+    async function restoreSession() {
+      try {
+        await ensureCsrfCookie();
+        const response = await api.get("auth/me");
+        if (active) setUser(response.data.data);
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          if (active) setUser(undefined);
+        } else if (active) {
+          setAuthError(error);
+        }
+      } finally {
+        if (active) setAuthReady(true);
+      }
+    }
+    void restoreSession();
+    return () => {
+      active = false;
+    };
+  }, []);
+  function login(u: Row) {
+    setAuthError(undefined);
     setUser(u);
     queryClient.clear();
   }
   async function logout() {
+    setLogoutBusy(true);
+    setLogoutError(undefined);
     try {
-      await api.post("auth/logout");
-    } finally {
-      delete api.defaults.headers.common.Authorization;
+      await api.post("auth/session/logout");
       setUser(undefined);
       queryClient.clear();
+      setLogoutDialogOpen(false);
+    } catch (error) {
+      setLogoutError(error);
+    } finally {
+      setLogoutBusy(false);
     }
   }
+  if (!authReady) return <Loading />;
+  if (authError !== undefined)
+    return (
+      <div className="loading">
+        <Failure error={authError} />
+        <Button onClick={() => window.location.reload()}>Retry</Button>
+      </div>
+    );
   return (
     <ThemeProvider theme={theme}>
       {!user ? (
@@ -203,12 +248,58 @@ function App() {
                   <strong>{user.name}</strong>
                   <small>{user.email}</small>
                 </div>
-                <Button color="inherit" aria-label="Sign out" onClick={logout}>
+                <Button
+                  color="inherit"
+                  aria-label="Sign out"
+                  onClick={() => {
+                    setLogoutError(undefined);
+                    setLogoutDialogOpen(true);
+                  }}
+                >
                   <LogOut size={17} />
                 </Button>
               </div>
             </div>
           </aside>
+          <Dialog
+            open={logoutDialogOpen}
+            onClose={() => {
+              if (!logoutBusy) {
+                setLogoutDialogOpen(false);
+                setLogoutError(undefined);
+              }
+            }}
+            aria-labelledby="logout-dialog-title"
+            aria-describedby="logout-dialog-description"
+          >
+            <DialogTitle id="logout-dialog-title">Sign out?</DialogTitle>
+            <DialogContent>
+              <DialogContentText id="logout-dialog-description">
+                Are you sure you want to sign out of PulseAPI?
+              </DialogContentText>
+              {logoutError !== undefined && <Failure error={logoutError} />}
+            </DialogContent>
+            <DialogActions>
+              <Button
+                autoFocus
+                disabled={logoutBusy}
+                onClick={() => {
+                  setLogoutDialogOpen(false);
+                  setLogoutError(undefined);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                color="error"
+                variant="contained"
+                disabled={logoutBusy}
+                onClick={logout}
+              >
+                {logoutBusy ? "Signing out…" : "Sign out"}
+              </Button>
+            </DialogActions>
+          </Dialog>
           {mobile && (
             <button
               className="mobile-backdrop"

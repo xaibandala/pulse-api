@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -28,6 +29,27 @@ class AuthController extends ApiController
         return $this->ok(['user' => $user, 'token' => $user->createToken('dashboard', ['*'], now()->addDay())->plainTextToken]);
     }
 
+    public function sessionRegister(Request $r)
+    {
+        abort_unless($r->hasSession(), 419, 'A stateful browser session is required.');
+        $v = $r->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:255|unique:users', 'password' => ['required', 'confirmed', PasswordRule::min(12)->mixedCase()->numbers()]]);
+        $user = User::create($v);
+        Auth::guard('web')->login($user);
+        $r->session()->regenerate();
+
+        return $this->ok(['user' => $user], 201);
+    }
+
+    public function sessionLogin(Request $r)
+    {
+        abort_unless($r->hasSession(), 419, 'A stateful browser session is required.');
+        $v = $r->validate(['email' => 'required|email', 'password' => 'required|string']);
+        abort_unless(Auth::guard('web')->attempt($v), 422, 'The credentials are incorrect.');
+        $r->session()->regenerate();
+
+        return $this->ok(['user' => $r->user()]);
+    }
+
     public function me(Request $r)
     {
         return $this->ok($r->user());
@@ -36,6 +58,16 @@ class AuthController extends ApiController
     public function logout(Request $r)
     {
         $r->user()->currentAccessToken()?->delete();
+
+        return $this->ok(['message' => 'Signed out.']);
+    }
+
+    public function sessionLogout(Request $r)
+    {
+        abort_unless($r->hasSession(), 419, 'A stateful browser session is required.');
+        Auth::guard('web')->logout();
+        $r->session()->invalidate();
+        $r->session()->regenerateToken();
 
         return $this->ok(['message' => 'Signed out.']);
     }
