@@ -40,7 +40,7 @@ npm run dev
 
 Open http://localhost:5173. Demo account: **demo@pulseapi.dev / PulseDemo2026!**. The demo has seeded history and paused endpoints. Edit/resume an endpoint to collect real checks. New registrations get empty workspaces. The demo seeder refuses production and does not overwrite existing projects. Do not run the scaffold's generic DatabaseSeeder in production.
 
-Dashboard Sanctum bearer tokens expire after 24 hours and stay only in JavaScript memory; browser reloads require another sign-in. API credentials are returned once, hashed in the database, scoped `read`/`write` and supplied as `X-API-Key`. Account, administrator and API-key management require a dashboard session. Changing a password revokes all sessions. A future persistent browser session should use Sanctum's stateful cookie/CSRF flow rather than persisting bearer tokens in localStorage.
+Dashboard sign-in uses Sanctum's stateful session cookies with CSRF protection, so browser reloads restore the session until it expires or you sign out. The browser does not persist bearer tokens. API credentials are returned once, hashed in the database, scoped `read`/`write` and supplied as `X-API-Key`. Account, administrator and API-key management require a dashboard session. Password changes revoke API tokens and invalidate other dashboard sessions. Token-based login and registration endpoints remain available for programmatic clients.
 
 ## Use the platform
 

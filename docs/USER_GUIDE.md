@@ -200,7 +200,7 @@ The response limit is configurable between 64 KiB and 2 MiB, capped by the deplo
 
 **Why can I not monitor localhost or a private development service?** Monitoring deliberately permits only approved public targets as an SSRF protection. Use a suitable public health target.
 
-**Why did the browser reload sign me out?** Dashboard tokens stay only in memory rather than persistent browser storage.
+**Will a browser reload sign me out?** No. Dashboard sessions use Sanctum cookies and survive reloads until the session expires or you sign out.
 
 **Is this a paid SaaS product?** It currently provides a self-hosted SaaS-style application. Billing and paid subscriptions are not implemented; the PRO badge is a placeholder.
 

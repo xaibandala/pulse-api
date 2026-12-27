@@ -47,10 +47,22 @@ class ExportOpenApi extends Command
             }
             $uri = '/'.str_replace(['{project}', '{endpoint}'], ['{id}', '{id}'], $route->uri());
             $action = class_basename($route->getControllerClass()).'_'.$route->getActionMethod();
-            $public = in_array($route->getActionMethod(), ['login', 'register', 'forgot', 'reset'], true);
+            $actionMethod = $route->getActionMethod();
+            $public = in_array($actionMethod, ['login', 'register', 'sessionLogin', 'sessionRegister', 'forgot', 'reset'], true);
             foreach (array_diff($route->methods(), ['HEAD']) as $method) {
-                $op = ['operationId' => $action.'_'.$method, 'tags' => [explode('/', substr($uri, 8))[0]], 'summary' => ucwords(str_replace('_', ' ', $action)), 'security' => $public ? [] : [['bearerAuth' => []], ['apiKey' => []]], 'responses' => []];
-                foreach ([200 => 'Success', 201 => 'Created', 202 => 'Queued', 401 => 'Unauthenticated', 403 => 'Forbidden or key scope denied', 404 => 'Resource not found', 422 => 'Validation failed', 429 => 'Rate limit exceeded', 500 => 'Unexpected error'] as $code => $description) {
+                $sessionSecurity = ['sessionCookie' => []];
+                if ($method !== 'GET') {
+                    $sessionSecurity['csrfToken'] = [];
+                }
+                $security = in_array($actionMethod, ['sessionLogin', 'sessionRegister'], true)
+                    ? [['csrfToken' => []]]
+                    : ($public
+                        ? []
+                        : ($actionMethod === 'sessionLogout'
+                            ? [$sessionSecurity]
+                            : [['bearerAuth' => []], ['apiKey' => []], $sessionSecurity]));
+                $op = ['operationId' => $action.'_'.$method, 'tags' => [explode('/', substr($uri, 8))[0]], 'summary' => ucwords(str_replace('_', ' ', $action)), 'security' => $security, 'responses' => []];
+                foreach ([200 => 'Success', 201 => 'Created', 202 => 'Queued', 401 => 'Unauthenticated', 403 => 'Forbidden or key scope denied', 404 => 'Resource not found', 419 => 'CSRF token or stateful browser session missing', 422 => 'Validation failed', 429 => 'Rate limit exceeded', 500 => 'Unexpected error'] as $code => $description) {
                     $op['responses'][(string) $code] = ['description' => $description, 'content' => ['application/json' => ['schema' => ['type' => 'object', 'properties' => ['data' => ['description' => 'Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total.'], 'message' => ['type' => 'string'], 'errors' => ['type' => 'object']]]]]];
                 }
                 if (str_contains($uri, '{id}')) {
@@ -65,7 +77,7 @@ class ExportOpenApi extends Command
                 }
                 $schema = match ($route->getControllerClass()) {
                     ProjectController::class => 'Project',EndpointController::class => 'Endpoint',KeyController::class => 'Key',NotificationController::class => 'Notification',OperationsController::class => 'IncidentUpdate',AdminController::class => $route->getActionMethod() === 'saveConfiguration' ? 'SystemConfiguration' : 'AdminUser',AuthController::class => match ($route->getActionMethod()) {
-                        'register' => 'Register','login' => 'Login','profile' => 'Profile','forgot' => 'Forgot','reset' => 'Reset',default => null
+                        'register', 'sessionRegister' => 'Register','login', 'sessionLogin' => 'Login','profile' => 'Profile','forgot' => 'Forgot','reset' => 'Reset',default => null
                     },default => null
                 };
                 if (in_array($method, ['POST', 'PUT', 'PATCH'], true) && $schema && ! in_array($route->getActionMethod(), ['test', 'retry', 'logout'])) {
@@ -74,7 +86,7 @@ class ExportOpenApi extends Command
                 $paths[$uri][strtolower($method)] = $op;
             }
         }
-        $document = ['openapi' => '3.0.3', 'info' => ['title' => 'PulseAPI', 'version' => '1.0.0', 'description' => 'Versioned monitoring API. JSON envelopes use data; failures use message and errors. API keys use X-API-Key, scoped read/write, with no account/admin/key management access. Sanctum bearer sessions expire after 24 hours.'], 'servers' => [['url' => 'http://localhost:8000'], ['url' => 'http://localhost:8080']], 'paths' => $paths, 'components' => ['securitySchemes' => ['bearerAuth' => ['type' => 'http', 'scheme' => 'bearer'], 'apiKey' => ['type' => 'apiKey', 'in' => 'header', 'name' => 'X-API-Key']], 'schemas' => $schemas]];
+        $document = ['openapi' => '3.0.3', 'info' => ['title' => 'PulseAPI', 'version' => '1.0.0', 'description' => 'Versioned monitoring API. JSON envelopes use data; failures use message and errors. Dashboard sessions use Sanctum cookies and CSRF protection. API keys use X-API-Key, scoped read/write, with no account/admin/key management access. Bearer-token login and registration remain available to programmatic clients.'], 'servers' => [['url' => 'http://localhost:8000'], ['url' => 'http://localhost:8080']], 'paths' => $paths, 'components' => ['securitySchemes' => ['bearerAuth' => ['type' => 'http', 'scheme' => 'bearer'], 'apiKey' => ['type' => 'apiKey', 'in' => 'header', 'name' => 'X-API-Key'], 'sessionCookie' => ['type' => 'apiKey', 'in' => 'cookie', 'name' => config('session.cookie'), 'description' => 'Sanctum dashboard session cookie. Obtain the CSRF cookie from /sanctum/csrf-cookie for state-changing requests.'], 'csrfToken' => ['type' => 'apiKey', 'in' => 'header', 'name' => 'X-XSRF-TOKEN']], 'schemas' => $schemas]];
         $path = base_path($this->option('path'));
         if (! is_dir(dirname($path))) {
             mkdir(dirname($path), 0755, true);

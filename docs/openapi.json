@@ -3,7 +3,7 @@
     "info": {
         "title": "PulseAPI",
         "version": "1.0.0",
-        "description": "Versioned monitoring API. JSON envelopes use data; failures use message and errors. API keys use X-API-Key, scoped read/write, with no account/admin/key management access. Sanctum bearer sessions expire after 24 hours."
+        "description": "Versioned monitoring API. JSON envelopes use data; failures use message and errors. Dashboard sessions use Sanctum cookies and CSRF protection. API keys use X-API-Key, scoped read/write, with no account/admin/key management access. Bearer-token login and registration remain available to programmatic clients."
     },
     "servers": [
         {
@@ -130,6 +130,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -360,6 +381,499 @@
                             }
                         }
                     },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Login"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/session/register": {
+            "post": {
+                "operationId": "AuthController_sessionRegister_POST",
+                "tags": [
+                    "auth"
+                ],
+                "summary": "AuthController SessionRegister",
+                "security": [
+                    {
+                        "csrfToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "Queued",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden or key scope denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Register"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/session/login": {
+            "post": {
+                "operationId": "AuthController_sessionLogin_POST",
+                "tags": [
+                    "auth"
+                ],
+                "summary": "AuthController SessionLogin",
+                "security": [
+                    {
+                        "csrfToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "Queued",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden or key scope denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "description": "Validation failed",
                         "content": {
@@ -552,6 +1066,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -782,6 +1317,27 @@
                             }
                         }
                     },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "description": "Validation failed",
                         "content": {
@@ -871,6 +1427,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -981,6 +1540,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1161,6 +1741,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -1271,6 +1855,254 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/session/logout": {
+            "post": {
+                "operationId": "AuthController_sessionLogout_POST",
+                "tags": [
+                    "auth"
+                ],
+                "summary": "AuthController SessionLogout",
+                "security": [
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "Queued",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden or key scope denied",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1369,6 +2201,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -1479,6 +2315,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1587,6 +2444,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -1697,6 +2557,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1875,6 +2756,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -1985,6 +2870,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2093,6 +2999,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -2203,6 +3112,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2390,6 +3320,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -2500,6 +3434,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2617,6 +3572,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -2727,6 +3686,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2844,6 +3824,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -2954,6 +3938,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3063,6 +4068,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -3173,6 +4181,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3351,6 +4380,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -3461,6 +4494,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3569,6 +4623,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -3679,6 +4736,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3866,6 +4944,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -3976,6 +5058,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4093,6 +5196,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -4203,6 +5310,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4320,6 +5448,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -4430,6 +5562,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4539,6 +5692,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -4649,6 +5806,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4758,6 +5936,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -4868,6 +6049,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5048,6 +6250,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -5158,6 +6363,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5338,6 +6564,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -5448,6 +6677,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5628,6 +6878,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -5738,6 +6991,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5918,6 +7192,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -6028,6 +7305,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6208,6 +7506,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -6318,6 +7619,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6498,6 +7820,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -6608,6 +7933,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6788,6 +8134,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -6898,6 +8247,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7087,6 +8457,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -7197,6 +8570,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7377,6 +8771,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -7487,6 +8884,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7674,6 +9092,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -7784,6 +9206,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -7903,6 +9346,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -8013,6 +9459,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8191,6 +9658,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -8301,6 +9772,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8409,6 +9901,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -8519,6 +10015,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8628,6 +10145,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -8738,6 +10258,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8918,6 +10459,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -9028,6 +10572,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -9206,6 +10771,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -9316,6 +10885,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -9424,6 +11014,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -9534,6 +11128,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -9651,6 +11266,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -9761,6 +11380,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -9870,6 +11510,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -9980,6 +11624,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10089,6 +11754,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -10199,6 +11867,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10379,6 +12068,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -10489,6 +12182,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10608,6 +12322,10 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": [],
+                        "csrfToken": []
                     }
                 ],
                 "responses": {
@@ -10718,6 +12436,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10824,6 +12563,9 @@
                     },
                     {
                         "apiKey": []
+                    },
+                    {
+                        "sessionCookie": []
                     }
                 ],
                 "responses": {
@@ -10934,6 +12676,27 @@
                     },
                     "404": {
                         "description": "Resource not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "description": "Resource, analytics or paginator. Paginated data includes data, current_page, last_page, per_page and total."
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "419": {
+                        "description": "CSRF token or stateful browser session missing",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -11112,6 +12875,17 @@
                 "type": "apiKey",
                 "in": "header",
                 "name": "X-API-Key"
+            },
+            "sessionCookie": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "pulseapi_session",
+                "description": "Sanctum dashboard session cookie. Obtain the CSRF cookie from /sanctum/csrf-cookie for state-changing requests."
+            },
+            "csrfToken": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-XSRF-TOKEN"
             }
         },
         "schemas": {
